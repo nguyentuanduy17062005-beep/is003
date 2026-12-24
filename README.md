@@ -1,6 +1,6 @@
 # IS003 – Hệ thống quản lý đoàn viên, câu lạc bộ và hoạt động phong trào trên nền tảng số
 
-Ứng dụng web giúp nhà trường quản lý CLB, tổ chức sự kiện, **điểm danh bằng mã QR/mã 4 số** và tự động **cộng điểm rèn luyện** cho sinh viên. Gồm 3 không gian làm việc tách biệt theo vai trò: **Sinh viên** (mobile-first), **Admin CLB** và **Cán bộ Đoàn – Hội** (desktop dashboard).
+Ứng dụng web giúp nhà trường quản lý CLB, tổ chức sự kiện, **điểm danh bằng mã QR/mã 4 số** và tự động **cộng điểm rèn luyện** cho sinh viên. Gồm 3 không gian làm việc tách biệt theo vai trò: **Sinh viên** (mobile-first), **Admin CLB** và **Cán bộ Đoàn – Hội** (desktop dashboard). Có quy trình **Đoàn – Hội duyệt sự kiện**, thông báo realtime, đăng ký tài khoản sinh viên, đổi/quên mật khẩu và giao diện sáng/tối.
 
 | | |
 |---|---|
@@ -79,21 +79,24 @@ Mở http://localhost:5173 và đăng nhập. Vite tự proxy `/api` và `/socke
 
 ```
 .
-├── database/init.sql            # schema + dữ liệu mẫu (chạy lại = reset)
+├── database/
+│   ├── init.sql                 # schema + dữ liệu mẫu (chạy lại = reset)
+│   └── migrations/              # thay đổi cấu trúc không xóa dữ liệu (dùng cho DB đã deploy)
 ├── backend/
 │   ├── src/
 │   │   ├── index.js             # Express + Socket.io + CORS
 │   │   ├── auth.js              # JWT + middleware RBAC
 │   │   ├── qr.js                # sinh/kiểm tra QR token và mã 4 số
 │   │   ├── checkin.js           # check-in + cộng điểm trong 1 transaction
+│   │   ├── notify.js            # lưu thông báo + đẩy realtime
 │   │   ├── db.js, util.js, env.js, initdb.js
-│   │   └── routes/ auth.js · student.js · club.js · union.js
+│   │   └── routes/ auth.js · student.js · club.js · union.js · notifications.js
 │   ├── Dockerfile, .env.example
 ├── frontend/
 │   ├── src/
 │   │   ├── api.js, auth.jsx, App.jsx, main.jsx, index.css
-│   │   ├── components/          # ui.jsx · AdminLayout.jsx · Crud.jsx
-│   │   └── pages/ Login · student/ · club/ · union/
+│   │   ├── components/          # ui.jsx · AdminLayout.jsx · Crud.jsx · EventCard.jsx · Account.jsx
+│   │   └── pages/ Login · Register · Forgot · student/ · club/ · union/
 │   ├── vercel.json, .env.example
 └── render.yaml                  # blueprint Render (tùy chọn)
 ```
@@ -103,6 +106,7 @@ Mở http://localhost:5173 và đăng nhập. Vite tự proxy `/api` và `/socke
 ## 4. Chức năng theo vai trò
 
 ### Sinh viên (`STUDENT`) – giao diện như app di động
+- **Đăng ký tài khoản** (MSSV + email khớp danh sách trường), **đổi mật khẩu**, **quên mật khẩu**.
 - Xem sự kiện đã được duyệt và chưa kết thúc, **lọc theo CLB / học kỳ**, hiển thị số chỗ còn lại.
 - **Đăng ký / hủy đăng ký** (hủy được trước giờ bắt đầu và khi chưa check-in). Hủy rồi vẫn đăng ký lại được.
 - **Vé điện tử (E-Ticket)**: tên sự kiện, thời gian, địa điểm, mã vé `#023`. Trạng thái `Đã đăng ký` → sau khi check-in đổi thành `Đã tham gia +5đ`.
@@ -111,7 +115,8 @@ Mở http://localhost:5173 và đăng nhập. Vite tự proxy `/api` và `/socke
 
 ### Admin CLB (`CLUB_ADMIN`)
 - **Dashboard** CLB: thành viên, sự kiện, đăng ký, check-in (kèm % tăng trưởng so với tuần trước), biểu đồ.
-- **Sự kiện**: tạo / sửa / xóa (có validate), chọn CLB tổ chức. Sự kiện mới hoặc đã sửa cần Đoàn – Hội duyệt (xem mục 5.3).
+- **Sự kiện** (dạng thẻ, có tab lọc **Tất cả / Đang diễn ra / Sắp diễn ra / Chờ duyệt / Đã kết thúc / 🗑 Đã hủy**): tạo / sửa / xóa (có validate), chọn CLB tổ chức. Sự kiện mới hoặc đã sửa cần Đoàn – Hội duyệt (mục 5.3); sự kiện đã hủy nằm riêng ở tab **Đã hủy** (xem mục 5.4).
+- **Chuông thông báo** khi Đoàn – Hội duyệt, từ chối hoặc xử lý đề nghị hủy; **đổi mật khẩu** ở sidebar.
 - **Thành viên CLB**: thêm theo MSSV, đổi vai trò (Chủ nhiệm, Phó chủ nhiệm, Thủ quỹ, Thành viên), đổi trạng thái, xóa.
 - **Màn hình trình chiếu** (toàn màn hình): QR + mã 4 số cỡ lớn, thanh đếm ngược 60 giây, nút **Reset đổi mã**, **Đóng/Mở phiên check-in**, **Điểm danh thủ công** (nhập MSSV + ghi chú lý do).
 - **Live Attendance Feed realtime**: tên + MSSV + giờ check-in trượt vào ngay khi sinh viên quét, bộ đếm nhảy `42/100`.
@@ -119,7 +124,8 @@ Mở http://localhost:5173 và đăng nhập. Vite tự proxy `/api` và `/socke
 
 ### Cán bộ Đoàn – Hội (`UNION_ADMIN`)
 - **Dashboard toàn trường** theo khoa / lớp / CLB, xuất báo cáo điểm rèn luyện Excel.
-- **Xét duyệt sự kiện**: Duyệt / Từ chối sự kiện mới hoặc đã sửa; Duyệt / Từ chối đề nghị hủy–xóa. Tự tạo sự kiện cho bất kỳ CLB.
+- **Sự kiện toàn trường** (cùng giao diện thẻ + tab lọc): **Duyệt / Từ chối** sự kiện mới hoặc đã sửa, **Duyệt hủy / Từ chối hủy**, tự tạo/sửa sự kiện cho bất kỳ CLB, **Hủy sự kiện**, và ở tab **Đã hủy**: **Khôi phục** hoặc **Xóa vĩnh viễn**.
+- **Chuông thông báo** khi CLB tạo/sửa sự kiện hoặc gửi đề nghị hủy; **đổi mật khẩu** ở sidebar.
 - CRUD **tài khoản & phân quyền**, **lớp/khoa**, **sinh viên** (có **Import Excel** và file mẫu), **CLB**.
 - Cài đặt **học kỳ hiện hành** (điểm của lần check-in mới được ghi vào học kỳ này).
 
@@ -272,7 +278,9 @@ Tất cả bắt đầu bằng `/api`. Trừ `login` và `health`, mọi API c�
 - Phong cách SaaS hiện đại, font Plus Jakarta Sans, số liệu `tabular-nums`.
 - **Light**: nền `#F4F6FA`, card trắng viền mảnh, bóng đa lớp. **Dark**: nền `#0B1120`, card kính mờ viền `white/10`.
 - **Nút Sáng/Tối**: icon mặt trời ↔ mặt trăng xoay; khi bấm, theme **lan tỏa hình tròn từ vị trí nút** (View Transitions API), có fallback chuyển màu mượt cho trình duyệt cũ. Lưu `localStorage`, không bị nháy khi tải lại.
-- Skeleton loading, toast (Sonner), hộp xác nhận xóa dạng modal, hiệu ứng chuyển trang, hover nâng thẻ.
+- Skeleton loading, toast (Sonner), hộp xác nhận dạng modal, hiệu ứng chuyển trang, hover nâng thẻ. Modal gắn vào `<body>` (portal) nên không bị cắt trên Safari.
+- **Thẻ sự kiện** thống nhất giữa Admin CLB, Đoàn – Hội và Sinh viên: khối ngày, tiêu đề lớn, thời gian/địa điểm có icon, thanh tiến độ đăng ký.
+- Mã nguồn tách theo không gian làm việc (lazy loading), bản tải đầu nhẹ.
 - **Sinh viên**: thanh điều hướng nổi ở đáy, vé điện tử có đáy răng cưa, khung quét QR có tia laser.
 - **Admin / Đoàn – Hội**: sidebar thu gọn được, thanh active, bảng có avatar chữ cái, badge có chấm (nhấp nháy khi "đang diễn ra"), dashboard bento với thẻ KPI.
 - Màn trình chiếu QR có viền đập nhẹ và thanh đếm ngược mượt.
@@ -345,7 +353,19 @@ git push -u origin main
 > Nếu dùng CLI: `gh`, `vercel`, `neonctl`, `render` đều có thể thực hiện các bước trên. Render CLI chưa sửa được biến môi trường của service có sẵn, muốn đổi thì sửa trên dashboard hoặc tạo lại service.
 
 ### Cập nhật sau này
-Push code lên GitHub nhánh `main` thì Render tự deploy lại backend. Frontend nếu deploy bằng `vercel deploy --prod` thì phải chạy lại lệnh đó (hoặc nối repo GitHub trong Vercel để tự động).
+1. **Đổi cấu trúc database?** Chạy file mới trong `database/migrations/` lên Neon trước (không xóa dữ liệu):
+   ```bash
+   psql "<connection string>" -f database/migrations/001_thongbao.sql
+   ```
+   (`npm run initdb` chỉ dùng cho database mới/trống vì nó xóa dữ liệu.)
+2. **Backend**: push code lên GitHub nhánh `main` → Render tự deploy lại.
+3. **Frontend**: nếu deploy bằng CLI thì chạy lại
+   ```bash
+   cd frontend && vercel deploy --prod --yes --build-env VITE_API_URL=https://<backend>.onrender.com
+   ```
+   (hoặc nối repo GitHub trong Vercel để tự động).
+
+> Lưu ý: bản chạy trên máy (`localhost`) và bản online dùng **hai database riêng**, dữ liệu không tự đồng bộ.
 
 ---
 
@@ -362,4 +382,8 @@ Push code lên GitHub nhánh `main` thì Render tự deploy lại backend. Front
 | Gọi API bị 404 khi online | Chưa đặt `VITE_API_URL` trên Vercel, hoặc quên deploy lại frontend sau khi đặt biến. |
 | Lần đầu mở link online rất chậm | Render gói free đang "ngủ", chờ 30–60 giây. |
 | Backend không khởi động ở production | Thiếu `JWT_SECRET` hoặc `DATABASE_URL` sai / thiếu `DATABASE_SSL=true`. |
+| Sự kiện đã hủy đâu mất? | Nằm ở tab **🗑 Đã hủy** (không hiện trong "Tất cả"). Đoàn – Hội vào tab đó để **Khôi phục** hoặc xóa vĩnh viễn. |
+| Đăng ký tài khoản báo "MSSV hoặc email không khớp" | MSSV và email phải có trong danh sách sinh viên. Nhờ Đoàn – Hội thêm hoặc import Excel rồi đăng ký lại. |
+| Quên mật khẩu Admin CLB / Đoàn – Hội | Nhờ Đoàn – Hội đặt lại ở mục **Tài khoản & phân quyền**. |
+| Thông báo không hiện sau khi deploy bản mới | Database cũ chưa có bảng `ThongBao` → chạy `database/migrations/001_thongbao.sql`. |
 | Muốn đưa dữ liệu về ban đầu | `cd backend && npm run initdb` (xóa toàn bộ dữ liệu hiện có). |
