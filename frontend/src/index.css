@@ -28,7 +28,7 @@ h1, h2, h3 { @apply tracking-tight; }
   .input { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:border-white/10 dark:bg-white/5 dark:focus:ring-indigo-400/20; }
   .input option { @apply bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100; }
   .label { @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400; }
-  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
+  .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold; }
   .th { @apply px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400; }
   .td { @apply px-5 py-3.5; }
 }

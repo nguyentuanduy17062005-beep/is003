@@ -5,6 +5,7 @@ const ExcelJS = require('exceljs');
 const { all, one, query, tx, currentTerm } = require('../db');
 const { authenticate, requireRole } = require('../auth');
 const { wrap, HttpError, validateEvent } = require('../util');
+const { notify } = require('../notify');
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 router.use(authenticate, requireRole('UNION_ADMIN'));
@@ -132,7 +133,9 @@ router.delete('/clubs/:id', wrap(async (req, res) => {
 
 // ---------- Sự kiện (Đoàn – Hội tạo cho bất kỳ CLB) ----------
 router.get('/events', wrap(async (req, res) => {
-  res.json(await all(`SELECT s.maSK, s.maCLB, c.tenCLB, s.tenSK, s.thoiGianBatDau, s.thoiGianKetThuc, s.diaDiem, s.soLuongToiDa, s.diemHoatDong, s.trangThai, s.trangThaiDuyet, s.yeuCauHuy
+  res.json(await all(`SELECT s.maSK, s.maCLB, c.tenCLB, s.tenSK, s.thoiGianBatDau, s.thoiGianKetThuc, s.diaDiem, s.soLuongToiDa, s.diemHoatDong, s.trangThai, s.trangThaiDuyet, s.yeuCauHuy, s.phienCheckIn,
+    (SELECT COUNT(*) FROM DangKy d WHERE d.maSK=s.maSK AND d.trangThai='Đã đăng ký') AS soDangKy,
+    (SELECT COUNT(*) FROM CheckIn ci JOIN DangKy d ON d.maDK=ci.maDK WHERE d.maSK=s.maSK) AS soCheckIn
     FROM SuKien s JOIN CLB c ON c.maCLB=s.maCLB ORDER BY s.thoiGianBatDau DESC`));
 }));
 router.post('/events', wrap(async (req, res) => {
@@ -144,28 +147,36 @@ router.post('/events', wrap(async (req, res) => {
 }));
 router.put('/events/:id', wrap(async (req, res) => {
   const v = validateEvent(req.body);
-  await query(`UPDATE SuKien SET maCLB=$2,tenSK=$3,thoiGianBatDau=$4,thoiGianKetThuc=$5,diaDiem=$6,soLuongToiDa=$7,diemHoatDong=$8,trangThai=$9, trangThaiDuyet='Đã duyệt', yeuCauHuy=FALSE WHERE maSK=$1`,
-    [req.params.id, req.body.maCLB, v.tenSK, v.s, v.e, v.diaDiem, v.max, v.diem, req.body.trangThai === 'Đã hủy' ? 'Đã hủy' : 'Hoạt động']);
+  const huy = req.body.trangThai === 'Đã hủy';
+  await tx(async (c) => {
+    await query(`UPDATE SuKien SET maCLB=$2,tenSK=$3,thoiGianBatDau=$4,thoiGianKetThuc=$5,diaDiem=$6,soLuongToiDa=$7,diemHoatDong=$8,trangThai=$9, trangThaiDuyet='Đã duyệt', yeuCauHuy=FALSE WHERE maSK=$1`,
+      [req.params.id, req.body.maCLB, v.tenSK, v.s, v.e, v.diaDiem, v.max, v.diem, huy ? 'Đã hủy' : 'Hoạt động'], c);
+    if (huy) await softCancel(Number(req.params.id), c);
+  });
   res.json({ ok: true });
 }));
-// Xét duyệt: approve | reject (sự kiện mới/sửa) · approve-cancel | reject-cancel (đề nghị hủy/xóa)
+async function softCancel(id, c) {
+  await query(`UPDATE SuKien SET trangThai='Đã hủy', yeuCauHuy=FALSE, phienCheckIn=FALSE WHERE maSK=$1`, [id], c);
+  await query(`UPDATE DangKy SET trangThai='Đã hủy' WHERE maSK=$1 AND trangThai='Đã đăng ký' AND maDK NOT IN (SELECT maDK FROM CheckIn)`, [id], c);
+}
+// Xét duyệt: approve | reject (sự kiện mới/sửa) · approve-cancel | reject-cancel (đề nghị hủy/xóa) · restore (khôi phục từ mục Đã hủy)
 router.post('/events/:id/review', wrap(async (req, res) => {
   const id = Number(req.params.id), act = req.body.action;
+  let msg = null, ev;
   await tx(async (c) => {
-    const ev = await one('SELECT * FROM SuKien WHERE maSK=$1 FOR UPDATE', [id], c);
+    ev = await one('SELECT * FROM SuKien WHERE maSK=$1 FOR UPDATE', [id], c);
     if (!ev) throw new HttpError(404, 'Không tìm thấy sự kiện');
-    if (act === 'approve') await query(`UPDATE SuKien SET trangThaiDuyet='Đã duyệt' WHERE maSK=$1`, [id], c);
-    else if (act === 'reject') await query(`UPDATE SuKien SET trangThaiDuyet='Từ chối', phienCheckIn=FALSE WHERE maSK=$1`, [id], c);
-    else if (act === 'reject-cancel') await query(`UPDATE SuKien SET yeuCauHuy=FALSE WHERE maSK=$1`, [id], c);
-    else if (act === 'approve-cancel') {
-      const n = (await one('SELECT COUNT(*) AS n FROM DangKy WHERE maSK=$1', [id], c)).n;
-      if (n === 0) await query('DELETE FROM SuKien WHERE maSK=$1', [id], c); // chưa ai đăng ký => xóa hẳn
-      else {  // đã có đăng ký/điểm => giữ lịch sử, chuyển sang Đã hủy
-        await query(`UPDATE SuKien SET trangThai='Đã hủy', yeuCauHuy=FALSE, phienCheckIn=FALSE WHERE maSK=$1`, [id], c);
-        await query(`UPDATE DangKy SET trangThai='Đã hủy' WHERE maSK=$1 AND trangThai='Đã đăng ký' AND maDK NOT IN (SELECT maDK FROM CheckIn)`, [id], c);
-      }
+    if (act === 'approve') { await query(`UPDATE SuKien SET trangThaiDuyet='Đã duyệt' WHERE maSK=$1`, [id], c); msg = `Sự kiện "${ev.tenSK}" đã được DUYỆT`; }
+    else if (act === 'reject') { await query(`UPDATE SuKien SET trangThaiDuyet='Từ chối', phienCheckIn=FALSE WHERE maSK=$1`, [id], c); msg = `Sự kiện "${ev.tenSK}" bị TỪ CHỐI, hãy chỉnh sửa và gửi lại`; }
+    else if (act === 'reject-cancel') { await query(`UPDATE SuKien SET yeuCauHuy=FALSE WHERE maSK=$1`, [id], c); msg = `Đề nghị hủy sự kiện "${ev.tenSK}" bị từ chối`; }
+    else if (act === 'restore') { await query(`UPDATE SuKien SET trangThai='Hoạt động', yeuCauHuy=FALSE WHERE maSK=$1`, [id], c); msg = `Sự kiện "${ev.tenSK}" đã được khôi phục`; }
+    else if (act === 'approve-cancel' || act === 'cancel') {
+      // Hủy mềm: sự kiện chuyển vào mục "Đã hủy" (thùng rác) để còn khôi phục / giữ lịch sử điểm; đăng ký chưa check-in bị hủy
+      await softCancel(id, c);
+      msg = act === 'cancel' ? `Sự kiện "${ev.tenSK}" đã bị Đoàn – Hội HỦY` : `Đề nghị hủy sự kiện "${ev.tenSK}" đã được CHẤP NHẬN`;
     } else throw new HttpError(400, 'Hành động không hợp lệ');
   });
+  await notify(req.app, { role: 'CLUB_ADMIN', maCLB: ev.maCLB, noiDung: msg, duongDan: '/club/events' });
   res.json({ ok: true });
 }));
 router.delete('/events/:id', wrap(async (req, res) => {

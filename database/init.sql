@@ -4,7 +4,7 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-DROP TABLE IF EXISTS DiemRenLuyen, CheckIn, DangKy, SuKien, ThanhVienCLB, TaiKhoan, CaiDat, CLB, SinhVien, Lop CASCADE;
+DROP TABLE IF EXISTS ThongBao, DiemRenLuyen, CheckIn, DangKy, SuKien, ThanhVienCLB, TaiKhoan, CaiDat, CLB, SinhVien, Lop CASCADE;
 DROP FUNCTION IF EXISTS fn_hocky(timestamptz);
 
 -- Học kỳ suy ra từ thời gian: HK1 (09-01), HK2 (02-06), HK3/hè (07-08). Vd: 2026-2027-HK1
@@ -114,6 +114,18 @@ CREATE TABLE CaiDat (
   khoa VARCHAR(50) PRIMARY KEY,
   giaTri VARCHAR(100) NOT NULL
 );
+
+-- Thông báo (duyệt sự kiện...) cho Admin CLB / Đoàn – Hội
+CREATE TABLE ThongBao (
+  maTB SERIAL PRIMARY KEY,
+  role VARCHAR(20) NOT NULL CHECK (role IN ('CLUB_ADMIN','UNION_ADMIN')),
+  maCLB VARCHAR(20) REFERENCES CLB(maCLB) ON UPDATE CASCADE ON DELETE CASCADE,
+  noiDung VARCHAR(300) NOT NULL,
+  duongDan VARCHAR(100),
+  daDoc BOOLEAN NOT NULL DEFAULT FALSE,
+  thoiDiem TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX ix_thongbao_dest ON ThongBao(role, maCLB, daDoc);
 
 CREATE INDEX ix_dangky_sk ON DangKy(maSK);
 CREATE INDEX ix_sukien_clb ON SuKien(maCLB);

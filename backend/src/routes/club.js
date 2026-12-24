@@ -5,6 +5,8 @@ const { authenticate, requireRole } = require('../auth');
 const { wrap, HttpError, validateEvent } = require('../util');
 const { makeToken, newCode, CODE_TTL_MS } = require('../qr');
 const { performCheckIn } = require('../checkin');
+const { notify } = require('../notify');
+const toUnion = (req, noiDung) => notify(req.app, { role: 'UNION_ADMIN', noiDung, duongDan: '/union/events' });
 
 router.use(authenticate, requireRole('CLUB_ADMIN'));
 
@@ -70,6 +72,7 @@ router.post('/events', wrap(async (req, res) => {
   const v = validateEvent(req.body); const maCLB = await clubOf(req);
   const ev = await one(`INSERT INTO SuKien(maCLB,tenSK,thoiGianBatDau,thoiGianKetThuc,diaDiem,soLuongToiDa,diemHoatDong,trangThaiDuyet) VALUES ($1,$2,$3,$4,$5,$6,$7,'Chờ duyệt') RETURNING maSK`,
     [maCLB, v.tenSK, v.s, v.e, v.diaDiem, v.max, v.diem]);
+  await toUnion(req, `Sự kiện mới chờ duyệt: "${v.tenSK}"`);
   res.status(201).json(ev);
 }));
 router.put('/events/:maSK', wrap(async (req, res) => {
@@ -85,6 +88,8 @@ router.put('/events/:maSK', wrap(async (req, res) => {
   await query(`UPDATE SuKien SET maCLB=$2,tenSK=$3,thoiGianBatDau=$4,thoiGianKetThuc=$5,diaDiem=$6,soLuongToiDa=$7,diemHoatDong=$8,
                trangThaiDuyet=$9::varchar, yeuCauHuy=yeuCauHuy OR $10::boolean, phienCheckIn=CASE WHEN $9::varchar<>'Đã duyệt' THEN FALSE ELSE phienCheckIn END WHERE maSK=$1`,
     [old.maSK, maCLB, v.tenSK, v.s, v.e, v.diaDiem, v.max, v.diem, duyet, huy]);
+  if (huy) await toUnion(req, `Đề nghị hủy sự kiện: "${old.tenSK}"`);
+  else if (changed) await toUnion(req, `Sự kiện "${v.tenSK}" vừa được chỉnh sửa, cần duyệt lại`);
   res.json({ ok: true, message: huy ? 'Đã gửi đề nghị hủy, chờ Đoàn – Hội duyệt' : changed && old.trangThaiDuyet === 'Đã duyệt' ? 'Đã lưu. Sự kiện cần được Đoàn – Hội duyệt lại' : 'Đã lưu' });
 }));
 // Xóa: bản nháp chưa công khai & chưa có đăng ký => xóa ngay; còn lại => gửi đề nghị hủy/xóa để Đoàn – Hội duyệt
@@ -96,6 +101,7 @@ router.delete('/events/:maSK', wrap(async (req, res) => {
     return res.json({ ok: true, message: 'Đã xóa sự kiện' });
   }
   await query('UPDATE SuKien SET yeuCauHuy=TRUE, phienCheckIn=FALSE WHERE maSK=$1', [ev.maSK]);
+  await toUnion(req, `Đề nghị hủy/xóa sự kiện: "${ev.tenSK}"`);
   res.json({ ok: true, message: 'Đã gửi đề nghị hủy/xóa, chờ Đoàn – Hội duyệt' });
 }));
 

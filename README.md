@@ -149,7 +149,18 @@ Sự kiện có `diemHoatDong = 0` vẫn check-in được nhưng không tạo d
 - Đoàn – Hội **Duyệt hủy**: chưa ai đăng ký thì xóa hẳn; đã có đăng ký thì chuyển `Đã hủy` và giữ lịch sử điểm.
 - Sự kiện do Đoàn – Hội tạo hoặc sửa được duyệt sẵn.
 
-### 5.4 Điểm rèn luyện
+### 5.4 Thùng rác "Đã hủy"
+- Sự kiện bị hủy (do Đoàn – Hội hủy hoặc duyệt đề nghị hủy của CLB) **không bị xóa**, mà chuyển sang tab riêng **🗑 Đã hủy**; tab "Tất cả" không còn hiển thị chúng. Đăng ký chưa check-in bị hủy theo, lịch sử điểm đã có được giữ nguyên.
+- Đoàn – Hội có thể **Khôi phục** hoặc **Xóa vĩnh viễn** (kèm toàn bộ đăng ký/check-in/điểm của sự kiện). Admin CLB chỉ xem.
+
+### 5.5 Thông báo
+Chuông 🔔 trên thanh trên cùng của Admin CLB và Đoàn – Hội: Đoàn – Hội nhận thông báo khi CLB tạo/sửa/đề nghị hủy sự kiện; Admin CLB nhận khi sự kiện được duyệt, từ chối, khôi phục hoặc đề nghị hủy được xử lý. Thông báo được lưu DB (không mất khi offline) và đẩy realtime qua Socket.io.
+
+### 5.6 Mật khẩu
+- **Đổi mật khẩu**: nút chìa khóa (sinh viên, ở header) hoặc "Đổi mật khẩu" ở sidebar (admin); cần nhập mật khẩu hiện tại.
+- **Quên mật khẩu** (sinh viên): trang `/forgot`, xác minh bằng MSSV + email trong danh sách trường rồi đặt mật khẩu mới. Admin CLB / Đoàn – Hội nhờ Đoàn – Hội đặt lại ở mục Tài khoản.
+
+### 5.7 Điểm rèn luyện
 - **Học kỳ** suy ra từ thời gian bằng hàm `fn_hocky()`: HK1 (tháng 9–1), HK2 (tháng 2–6), HK3 hè (tháng 7–8). Ví dụ `2026-2027-HK1`.
 - **Xếp loại** (tối đa 100 điểm): ≥ 90 Xuất sắc · ≥ 65 Tốt · ≥ 50 Khá · ≥ 35 Trung bình · còn lại Yếu.
 
@@ -169,6 +180,7 @@ PostgreSQL, 8 bảng chuẩn 3NF + 2 bảng hỗ trợ. Toàn bộ nằm trong [
 | `DangKy` | `maDK` PK; **partial unique index** (`maSV`,`maSK`) chỉ khi `trangThai = 'Đã đăng ký'` |
 | `CheckIn` | `maCheckIn` PK, `maDK` FK **UNIQUE**, `maQR` **UNIQUE**, `thoiDiemCheckIn` |
 | `DiemRenLuyen` | `maDiem` PK, `maCheckIn` FK **UNIQUE**, `hocKy`, `soDiem > 0`, `ngayGhiNhan` |
+| `ThongBao` | thông báo cho Admin CLB / Đoàn – Hội (`role`, `maCLB`, `noiDung`, `daDoc`) |
 | `TaiKhoan` | `username` UNIQUE, `passwordHash` (bcrypt), `role` ∈ {STUDENT, CLUB_ADMIN, UNION_ADMIN}, `maSV`/`maCLB` FK |
 | `CaiDat` | cặp khóa–giá trị, lưu `hocKyHienHanh` |
 
@@ -228,7 +240,7 @@ Tất cả bắt đầu bằng `/api`. Trừ `login` và `health`, mọi API c�
 |---|---|---|
 | CRUD | `/accounts`, `/classes`, `/students`, `/clubs`, `/events` | Quản lý danh mục |
 | POST | `/students/import` · GET `/students/template.xlsx` | Import Excel · file mẫu |
-| POST | `/events/:id/review` | `{ action }`: `approve`, `reject`, `approve-cancel`, `reject-cancel` |
+| POST | `/events/:id/review` | `{ action }`: `approve`, `reject`, `approve-cancel`, `reject-cancel`, `cancel`, `restore` |
 | GET/PUT | `/settings` | Học kỳ hiện hành |
 | GET | `/stats` · `/report.xlsx` | Dashboard toàn trường · báo cáo điểm rèn luyện |
 
@@ -298,6 +310,7 @@ git push -u origin main
 ```
 
 ### Bước 2 – Database trên Neon (hoặc Supabase)
+> Database đã có sẵn dữ liệu và chỉ cần cập nhật cấu trúc? Chạy các file trong `database/migrations/` (an toàn, không xóa dữ liệu): `psql "<connection string>" -f database/migrations/001_thongbao.sql`.
 1. Tạo project tại https://neon.tech, copy connection string dạng `postgres://…neon.tech/neondb?sslmode=require`.
 2. Nạp schema và dữ liệu mẫu từ máy bạn (chạy 1 lần):
    ```bash

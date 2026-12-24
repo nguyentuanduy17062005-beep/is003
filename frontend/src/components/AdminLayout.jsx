@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { LogOut, Menu, GraduationCap, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../auth';
 import { ThemeToggle, Avatar } from './ui';
+import { NotificationBell, ChangePasswordButton } from './Account';
 
 export default function AdminLayout({ title, nav, children }) {
   const { user, logout } = useAuth();
@@ -37,6 +38,7 @@ export default function AdminLayout({ title, nav, children }) {
             <Avatar name={user.hoTen} size={36} />
             <div className={`min-w-0 ${mini ? 'lg:hidden' : ''}`}><div className="truncate text-sm font-bold text-white">{user.hoTen}</div><div className="truncate text-xs text-slate-400">@{user.username}</div></div>
           </div>
+          <ChangePasswordButton className={`btn mb-2 w-full bg-white/5 text-slate-200 hover:bg-white/10 ${mini ? 'lg:!px-0' : '!justify-start'}`}><span className={mini ? 'lg:hidden' : ''}>Đổi mật khẩu</span></ChangePasswordButton>
           <button onClick={logout} title="Đăng xuất" className={`btn w-full bg-white/5 text-slate-200 hover:bg-white/10 ${mini ? 'lg:!px-0' : '!justify-start'}`}><LogOut size={16} /><span className={mini ? 'lg:hidden' : ''}>Đăng xuất</span></button>
         </div>
       </aside>
@@ -47,7 +49,7 @@ export default function AdminLayout({ title, nav, children }) {
             <button className="btn-ghost hidden !h-10 !w-10 !p-0 lg:inline-flex" onClick={toggleCollapse} title="Thu gọn / mở rộng menu">{mini ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}</button>
             <div className="ml-2 hidden text-sm font-semibold text-slate-500 sm:block">{user.tenCLB || 'Đoàn – Hội toàn trường'}</div>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-2"><NotificationBell /><ThemeToggle /></div>
         </header>
         <main className="p-4 lg:p-8"><div key={pathname} className="page-in mx-auto max-w-[1400px]">{children}</div></main>
       </div>

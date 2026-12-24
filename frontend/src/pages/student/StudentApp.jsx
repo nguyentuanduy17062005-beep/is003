@@ -2,6 +2,7 @@ import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { CalendarDays, Ticket, ScanLine, Trophy, LogOut } from 'lucide-react';
 import { useAuth } from '../../auth';
 import { ThemeToggle, Avatar } from '../../components/ui';
+import { ChangePasswordButton } from '../../components/Account';
 import Events from './Events';
 import Tickets from './Tickets';
 import Scan from './Scan';
@@ -27,6 +28,7 @@ export default function StudentApp() {
             <div><div className="text-xs text-white/70">Xin chào,</div><div className="font-extrabold leading-tight">{user.hoTen}</div><div className="num text-xs text-white/70">{user.maSV} · {user.maLop}</div></div>
           </div>
           <div className="flex items-center gap-2">
+            <ChangePasswordButton className="btn-ghost !h-10 !w-10 !border-white/30 !bg-white/10 !p-0 !text-white hover:!bg-white/20" />
             <ThemeToggle className="!border-white/30 !bg-white/10 hover:!bg-white/20" />
             <button onClick={logout} className="btn-ghost !h-10 !w-10 !border-white/30 !bg-white/10 !p-0 !text-white hover:!bg-white/20" title="Đăng xuất"><LogOut size={18} /></button>
           </div>

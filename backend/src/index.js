@@ -18,6 +18,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/student', require('./routes/student'));
 app.use('/api/club', require('./routes/club'));
 app.use('/api/union', require('./routes/union'));
+app.use('/api/notifications', require('./routes/notifications'));
 app.get('/api/health', (req, res) => res.json({ ok: true, time: Date.now() }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Không tìm thấy API' }));
 app.use(errorHandler);
@@ -31,6 +32,9 @@ io.use((socket, next) => {
   try { socket.user = verify(socket.handshake.auth?.token); next(); } catch { next(new Error('unauthorized')); }
 });
 io.on('connection', (socket) => {
+  // Phòng thông báo theo vai trò: Đoàn – Hội chung, Admin CLB theo CLB
+  if (socket.user.role === 'UNION_ADMIN') socket.join('role:UNION_ADMIN');
+  if (socket.user.role === 'CLUB_ADMIN') socket.join(`club:${socket.user.maCLB}`);
   socket.on('join', async (maSK, ack) => {
     try {
       if (socket.user.role !== 'CLUB_ADMIN') throw new Error('forbidden');

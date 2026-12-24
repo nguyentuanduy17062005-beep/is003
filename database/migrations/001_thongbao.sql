@@ -1,0 +1,11 @@
+-- Migration: bảng thông báo (chạy an toàn nhiều lần, không xóa dữ liệu)
+CREATE TABLE IF NOT EXISTS ThongBao (
+  maTB SERIAL PRIMARY KEY,
+  role VARCHAR(20) NOT NULL CHECK (role IN ('CLUB_ADMIN','UNION_ADMIN')),
+  maCLB VARCHAR(20) REFERENCES CLB(maCLB) ON UPDATE CASCADE ON DELETE CASCADE,
+  noiDung VARCHAR(300) NOT NULL,
+  duongDan VARCHAR(100),
+  daDoc BOOLEAN NOT NULL DEFAULT FALSE,
+  thoiDiem TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ix_thongbao_dest ON ThongBao(role, maCLB, daDoc);

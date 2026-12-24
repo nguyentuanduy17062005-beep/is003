@@ -37,3 +37,9 @@ export const fmtDate = (s) => new Date(s).toLocaleDateString('vi-VN');
 // <input type="datetime-local"> <-> ISO
 export const toLocalInput = (s) => { const d = new Date(s); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 export const toISO = (s) => new Date(s).toISOString();
+
+// "15:00 – 17:00 · 24/12/2026" nếu cùng ngày, ngược lại "15:00 24/12 → 17:00 25/12/2026"
+export const fmtRange = (a, b) => {
+  const x = new Date(a), y = new Date(b), t = (d) => d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), dd = (d) => d.toLocaleDateString('vi-VN');
+  return x.toDateString() === y.toDateString() ? `${t(x)} – ${t(y)} · ${dd(x)}` : `${t(x)} ${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')} → ${t(y)} ${dd(y)}`;
+};

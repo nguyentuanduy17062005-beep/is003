@@ -12,7 +12,7 @@ const KEYS = ['maLop','khoa','maSV','hoTen','email','trangThai','maCLB','tenCLB'
   'maSK','tenSK','thoiGianBatDau','thoiGianKetThuc','diaDiem','soLuongToiDa','diemHoatDong','maBiMat','phienCheckIn',
   'maDK','thoiDiemDangKy','maCheckIn','maQR','thoiDiemCheckIn','hinhThuc','ghiChu','maDiem','hocKy','soDiem','ngayGhiNhan',
   'passwordHash','giaTri','soCho','soDaDangKy','soDaCheckIn','maDKHienTai','daCheckIn','tongDiem','soSuKien','soSV','soThanhVien',
-  'soDangKy','soCheckIn','soTaiKhoan','tenLop','diemTB','trangThaiDK','thoiDiemGhiNhan','ngay','trangThaiDuyet','yeuCauHuy','maPhien','phienHetHan','phienNonce','ciTuanNay','ciTuanTruoc'];
+  'soDangKy','soCheckIn','soTaiKhoan','tenLop','diemTB','trangThaiDK','thoiDiemGhiNhan','ngay','trangThaiDuyet','yeuCauHuy','maPhien','phienHetHan','phienNonce','ciTuanNay','ciTuanTruoc','maTB','noiDung','duongDan','daDoc','thoiDiem'];
 const MAP = Object.fromEntries(KEYS.map((k) => [k.toLowerCase(), k]));
 const fix = (rows) => rows.map((r) => { const o = {}; for (const k in r) o[MAP[k] || k] = r[k]; return o; });
 

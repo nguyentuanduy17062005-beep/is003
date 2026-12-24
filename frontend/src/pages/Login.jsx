@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { GraduationCap, LogIn, QrCode, Users, ShieldCheck } from 'lucide-react';
 import { useAuth, HOME } from '../auth';
 import { ThemeToggle } from '../components/ui';
@@ -36,9 +36,10 @@ export default function Login() {
         </div>
         <form onSubmit={submit} className="card page-in relative space-y-4 !bg-white/95 p-7 shadow-2xl dark:!bg-[#111827]/80">
           <div><label className="label">Tên đăng nhập</label><input className="input" value={username} onChange={(e) => setU(e.target.value)} autoFocus autoComplete="username" /></div>
-          <div><label className="label">Mật khẩu</label><input className="input" type="password" value={password} onChange={(e) => setP(e.target.value)} autoComplete="current-password" /></div>
+          <div><label className="label flex justify-between"><span>Mật khẩu</span><Link to="/forgot" className="font-semibold normal-case tracking-normal text-brand-600 hover:underline dark:text-blue-400">Quên mật khẩu?</Link></label><input className="input" type="password" value={password} onChange={(e) => setP(e.target.value)} autoComplete="current-password" /></div>
           {err && <div className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{err}</div>}
           <button className="btn-primary w-full" disabled={busy || !username || !password}><LogIn size={18} /> Đăng nhập</button>
+          <p className="text-center text-sm text-slate-600 dark:text-slate-400">Chưa có tài khoản? <Link to="/register" className="font-bold text-brand-600 hover:underline dark:text-blue-400">Đăng ký sinh viên</Link></p>
           <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
             <div className="mb-2 text-center text-xs text-slate-500">Tài khoản demo (mật khẩu: <b>123456</b>) — bấm để điền nhanh</div>
             <div className="grid grid-cols-3 gap-2">
