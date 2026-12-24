@@ -33,7 +33,7 @@ export default function Register() {
         </div>
         <form onSubmit={submit} className="card page-in relative space-y-4 !bg-white/95 p-7 shadow-2xl dark:!bg-[#111827]/80">
           <div className="grid grid-cols-2 gap-3">
-            <div><label className="label">MSSV</label><input className="input" required value={f.maSV} onChange={set('maSV')} placeholder="SV001" autoFocus /></div>
+            <div><label className="label">MSSV</label><input className="input" required value={f.maSV} onChange={set('maSV')} placeholder="2280600101" autoFocus /></div>
             <div><label className="label">Email sinh viên</label><input className="input" type="email" required value={f.email} onChange={set('email')} placeholder="ten@student.edu.vn" /></div>
           </div>
           <div><label className="label">Tên đăng nhập</label><input className="input" required value={f.username} onChange={set('username')} autoComplete="username" placeholder="3–30 ký tự" /></div>

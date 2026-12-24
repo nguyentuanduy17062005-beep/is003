@@ -50,6 +50,6 @@ function AccountsPage() {
     fields={[{ key: 'username', label: 'Tên đăng nhập', required: true },
       { key: 'password', label: 'Mật khẩu (để trống nếu không đổi)', type: 'password', required: true, createOnly: true },
       { key: 'role', label: 'Vai trò', type: 'select', required: true, options: [{ value: 'STUDENT', label: 'Sinh viên' }, { value: 'CLUB_ADMIN', label: 'Admin CLB' }, { value: 'UNION_ADMIN', label: 'Cán bộ Đoàn – Hội' }] },
-      { key: 'maSV', label: 'MSSV (cho Sinh viên)', hideWhen: (r) => r.role !== 'STUDENT', required: true, placeholder: 'SV001' },
-      { key: 'maCLB', label: 'Mã CLB (cho Admin CLB)', hideWhen: (r) => r.role !== 'CLUB_ADMIN', required: true, placeholder: 'CLBIT' }]} />;
+      { key: 'maSV', label: 'MSSV (cho Sinh viên)', hideWhen: (r) => r.role !== 'STUDENT', required: true, placeholder: '2280600101' },
+      { key: 'maCLB', label: 'Mã CLB (cho Admin CLB)', hideWhen: (r) => r.role !== 'CLUB_ADMIN', required: true, placeholder: 'CLBTH' }]} />;
 }

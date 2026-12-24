@@ -130,45 +130,67 @@ CREATE INDEX ix_thongbao_dest ON ThongBao(role, maCLB, daDoc);
 CREATE INDEX ix_dangky_sk ON DangKy(maSK);
 CREATE INDEX ix_sukien_clb ON SuKien(maCLB);
 
--- ===================== SEED =====================
+-- ===================== SEED (dữ liệu mẫu học thuật – HUTECH) =====================
 INSERT INTO CaiDat VALUES ('hocKyHienHanh', fn_hocky(NOW()));
 
-INSERT INTO Lop VALUES ('IT01','Công nghệ thông tin'),('IT02','Công nghệ thông tin'),('KT01','Kinh tế'),('NN01','Ngoại ngữ');
+INSERT INTO Lop VALUES
+ ('22DTHA1','Công nghệ thông tin'),('22DTHB2','Công nghệ thông tin'),
+ ('23DQTA1','Quản trị kinh doanh'),('23DNNA1','Ngôn ngữ Anh'),('22DKTA1','Kế toán – Tài chính');
 
 INSERT INTO SinhVien VALUES
- ('SV001','IT01','Nguyễn Văn An','an.nv@student.edu.vn','Đang học'),
- ('SV002','IT01','Trần Thị Bình','binh.tt@student.edu.vn','Đang học'),
- ('SV003','IT02','Lê Hoàng Cường','cuong.lh@student.edu.vn','Đang học'),
- ('SV004','KT01','Phạm Minh Dung','dung.pm@student.edu.vn','Đang học'),
- ('SV005','KT01','Võ Thanh Hà','ha.vt@student.edu.vn','Đang học'),
- ('SV006','NN01','Đặng Quốc Khánh','khanh.dq@student.edu.vn','Đang học');
+ ('2280600101','22DTHA1','Nguyễn Văn An','2280600101@hutech.edu.vn','Đang học'),
+ ('2280600102','22DTHA1','Trần Thị Bích Ngọc','2280600102@hutech.edu.vn','Đang học'),
+ ('2280600103','22DTHA1','Lê Hoàng Minh','2280600103@hutech.edu.vn','Đang học'),
+ ('2280600104','22DTHB2','Phạm Quốc Bảo','2280600104@hutech.edu.vn','Đang học'),
+ ('2280600105','22DTHB2','Võ Thị Thu Hà','2280600105@hutech.edu.vn','Đang học'),
+ ('2380300201','23DQTA1','Đặng Quốc Khánh','2380300201@hutech.edu.vn','Đang học'),
+ ('2380300202','23DQTA1','Huỳnh Thị Mai Anh','2380300202@hutech.edu.vn','Đang học'),
+ ('2380300203','23DQTA1','Bùi Thanh Tùng','2380300203@hutech.edu.vn','Đang học'),
+ ('2380700301','23DNNA1','Ngô Thị Lan Anh','2380700301@hutech.edu.vn','Đang học'),
+ ('2380700302','23DNNA1','Trịnh Minh Châu','2380700302@hutech.edu.vn','Đang học'),
+ ('2280400401','22DKTA1','Lý Gia Huy','2280400401@hutech.edu.vn','Đang học'),
+ ('2280400402','22DKTA1','Đoàn Thị Phương Thảo','2280400402@hutech.edu.vn','Đang học');
 
 INSERT INTO CLB VALUES
- ('CLBIT','CLB Lập trình & Công nghệ','Học thuật – Công nghệ','2018-09-15','Hoạt động'),
- ('CLBTN','CLB Thanh niên Tình nguyện','Tình nguyện – Xã hội','2015-03-26','Hoạt động');
+ ('CLBTH','CLB Tin học HUTECH','Học thuật – Công nghệ','2012-10-20','Hoạt động'),
+ ('CLBTN','CLB Tình nguyện HUTECH','Tình nguyện – Xã hội','2010-03-26','Hoạt động'),
+ ('CLBTA','CLB Tiếng Anh HUTECH (HEC)','Ngoại ngữ – Kỹ năng','2014-09-15','Hoạt động');
 
 INSERT INTO ThanhVienCLB(maSV,maCLB,vaiTro,ngayThamGia) VALUES
- ('SV002','CLBIT','Chủ nhiệm','2024-09-10'),
- ('SV001','CLBIT','Thành viên','2025-02-20'),
- ('SV003','CLBIT','Phó chủ nhiệm','2024-09-10'),
- ('SV004','CLBIT','Thủ quỹ','2024-10-01'),
- ('SV005','CLBTN','Chủ nhiệm','2023-09-01'),
- ('SV006','CLBTN','Thành viên','2025-03-01'),
- ('SV001','CLBTN','Thành viên','2025-03-15');
+ ('2280600102','CLBTH','Chủ nhiệm','2024-09-10'),
+ ('2280600103','CLBTH','Phó chủ nhiệm','2024-09-10'),
+ ('2280600104','CLBTH','Thủ quỹ','2024-10-01'),
+ ('2280600101','CLBTH','Thành viên','2025-02-20'),
+ ('2280600105','CLBTH','Thành viên','2025-03-05'),
+ ('2380300201','CLBTN','Chủ nhiệm','2023-09-01'),
+ ('2380300202','CLBTN','Phó chủ nhiệm','2024-09-01'),
+ ('2280600101','CLBTN','Thành viên','2025-03-15'),
+ ('2280400401','CLBTN','Thành viên','2025-03-20'),
+ ('2380700301','CLBTA','Chủ nhiệm','2024-02-10'),
+ ('2380700302','CLBTA','Thành viên','2025-02-18'),
+ ('2380300203','CLBTA','Thành viên','2025-03-01');
 
 -- Mật khẩu demo: 123456 (bcrypt qua pgcrypto, tương thích bcryptjs)
 INSERT INTO TaiKhoan(username,passwordHash,role,maSV,maCLB) VALUES
- ('student',   crypt('123456', gen_salt('bf',10)), 'STUDENT',    'SV001', NULL),
- ('adminclb',  crypt('123456', gen_salt('bf',10)), 'CLUB_ADMIN', NULL,    'CLBIT'),
- ('doantruong',crypt('123456', gen_salt('bf',10)), 'UNION_ADMIN',NULL,    NULL);
+ ('student',   crypt('123456', gen_salt('bf',10)), 'STUDENT',    '2280600101', NULL),
+ ('adminclb',  crypt('123456', gen_salt('bf',10)), 'CLUB_ADMIN', NULL,         'CLBTH'),
+ ('doantruong',crypt('123456', gen_salt('bf',10)), 'UNION_ADMIN',NULL,         NULL);
 
--- 3 sự kiện: (1) đang diễn ra – test check-in ngay, (2) sắp diễn ra, (3) đã kết thúc (có điểm lịch sử)
+-- 5 sự kiện: (1) đang diễn ra – test check-in ngay, (2)(4)(5) sắp diễn ra, (3) đã kết thúc (có điểm lịch sử). Mức điểm +5 / +10 / +15.
 INSERT INTO SuKien(maCLB,tenSK,thoiGianBatDau,thoiGianKetThuc,diaDiem,soLuongToiDa,diemHoatDong) VALUES
- ('CLBIT','Workshop Lập trình Web với React', NOW() - INTERVAL '1 hour', NOW() + INTERVAL '7 days', 'Hội trường A – Tầng 3', 100, 5),
- ('CLBIT','Hackathon IT Day 2026',            NOW() + INTERVAL '3 days', NOW() + INTERVAL '3 days 8 hours', 'Phòng Lab 5.2', 50, 10),
- ('CLBTN','Ngày hội hiến máu nhân đạo',       NOW() - INTERVAL '3 days', NOW() - INTERVAL '3 days' + INTERVAL '4 hours', 'Sân trường', 200, 20);
+ ('CLBTH','Chuỗi workshop Lập trình Web với ReactJS',                 NOW() - INTERVAL '1 hour',  NOW() + INTERVAL '7 days',                    'Hội trường A-08.20',           100,  5),
+ ('CLBTH','Cuộc thi lập trình HUTECH Code Challenge 2026',            NOW() + INTERVAL '3 days',  NOW() + INTERVAL '3 days 8 hours',            'Phòng thực hành E-03.12',       60, 15),
+ ('CLBTN','Hiến máu tình nguyện "Giọt hồng HUTECH"',                  NOW() - INTERVAL '3 days',  NOW() - INTERVAL '3 days' + INTERVAL '4 hours','Sảnh tòa nhà A – Khu A',       200, 10),
+ ('CLBTA','Cuộc thi Hùng biện tiếng Anh – English Speaking Contest',  NOW() + INTERVAL '5 days',  NOW() + INTERVAL '5 days 4 hours',            'Hội trường B-05.01',            80, 10),
+ ('CLBTN','Chiến dịch Mùa Đông Ấm 2026 – Trao quà vùng cao',          NOW() + INTERVAL '10 days', NOW() + INTERVAL '10 days 10 hours',          'Cổng chính Cơ sở Điện Biên Phủ', 50, 15);
 
-INSERT INTO DangKy(maSV,maSK) VALUES ('SV002',1),('SV003',1),('SV001',3),('SV005',3);
+INSERT INTO DangKy(maSV,maSK) VALUES
+ ('2280600102',1),('2280600103',1),('2280600104',1),   -- maDK 1-3: workshop đang diễn ra
+ ('2280600101',3),('2280600105',3),('2380300201',3),('2380300202',3),  -- maDK 4-7: hiến máu (đã kết thúc)
+ ('2280600103',2),('2380700301',4);                      -- maDK 8-9: sắp diễn ra
 INSERT INTO CheckIn(maDK,maQR,thoiDiemCheckIn,hinhThuc) VALUES
- (3,'SK3-SEED-DK3', NOW() - INTERVAL '3 days' + INTERVAL '1 hour','QR');
-INSERT INTO DiemRenLuyen(maCheckIn,hocKy,soDiem) VALUES (1, (SELECT giaTri FROM CaiDat WHERE khoa='hocKyHienHanh'), 20);
+ (4,'SK3-SEED-DK4', NOW() - INTERVAL '3 days' + INTERVAL '1 hour','QR'),
+ (5,'SK3-SEED-DK5', NOW() - INTERVAL '3 days' + INTERVAL '90 minutes','QR'),
+ (6,'SK3-SEED-DK6', NOW() - INTERVAL '3 days' + INTERVAL '2 hours','QR');
+INSERT INTO DiemRenLuyen(maCheckIn,hocKy,soDiem)
+ SELECT maCheckIn, (SELECT giaTri FROM CaiDat WHERE khoa='hocKyHienHanh'), 10 FROM CheckIn;

@@ -69,7 +69,7 @@ export default function Live() {
     const w = window.open('', '_blank');
     w.document.write(`<html><head><title>Điểm danh</title><style>body{font-family:Arial;padding:24px}h2,h3,p{text-align:center;margin:4px}table{width:100%;border-collapse:collapse;margin-top:16px}
       td,th{border:1px solid #000;padding:8px;font-size:13px}th{background:#eee}td.sig{width:130px;height:36px}</style></head><body>
-      <h3>TRƯỜNG ĐẠI HỌC DEMO</h3><h3>${document.title.split('·')[0]}</h3><h2>DANH SÁCH ĐIỂM DANH</h2><p>${event.tenSK} — ${event.diaDiem} — ${fmtDT(event.thoiGianBatDau)}</p>
+      <h3>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP.HCM (HUTECH)</h3><h3>${document.title.split('·')[0]}</h3><h2>DANH SÁCH ĐIỂM DANH</h2><p>${event.tenSK} — ${event.diaDiem} — ${fmtDT(event.thoiGianBatDau)}</p>
       <table><tr><th>STT</th><th>MSSV</th><th>Họ và tên</th><th>Lớp</th><th>Check-in</th><th>Hình thức</th><th>Chữ ký</th></tr>
       ${done.map((r, i) => `<tr><td>${i + 1}</td><td>${r.maSV}</td><td>${r.hoTen}</td><td>${r.maLop}</td><td>${fmtTime(r.thoiDiemCheckIn)}</td><td>${r.hinhThuc === 'QR' ? 'QR' : 'Thủ công'}</td><td class="sig"></td></tr>`).join('')}</table>
       <script>window.onload=()=>window.print()<\/script></body></html>`);

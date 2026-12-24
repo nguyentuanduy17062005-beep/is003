@@ -74,7 +74,7 @@ router.delete('/students/:id', wrap(async (req, res) => {
 router.get('/students/template.xlsx', wrap(async (req, res) => {
   const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('SinhVien');
   ws.addRow(['MSSV', 'Họ tên', 'Email', 'Mã lớp', 'Trạng thái']).font = { bold: true };
-  ws.addRow(['SV100', 'Nguyễn Văn Mẫu', 'mau.nv@student.edu.vn', 'IT01', 'Đang học']);
+  ws.addRow(['2280600199', 'Nguyễn Văn Mẫu', '2280600199@hutech.edu.vn', '22DTHA1', 'Đang học']);
   ws.columns.forEach((c) => (c.width = 24));
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   res.setHeader('Content-Disposition', 'attachment; filename="mau-import-sinh-vien.xlsx"');
@@ -217,7 +217,7 @@ router.get('/stats', wrap(async (req, res) => {
 router.get('/report.xlsx', wrap(async (req, res) => {
   const hocKy = req.query.hocKy || (await currentTerm());
   const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('Điểm rèn luyện');
-  ws.mergeCells('A1:G1'); ws.getCell('A1').value = `${process.env.SCHOOL_NAME || 'TRƯỜNG ĐẠI HỌC DEMO'} — BÁO CÁO ĐIỂM RÈN LUYỆN ${hocKy}`;
+  ws.mergeCells('A1:G1'); ws.getCell('A1').value = `${process.env.SCHOOL_NAME || 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP.HCM (HUTECH)'} — BÁO CÁO ĐIỂM RÈN LUYỆN ${hocKy}`;
   ws.getCell('A1').font = { bold: true, size: 14 }; ws.getCell('A1').alignment = { horizontal: 'center' };
   ws.addRow(['STT', 'MSSV', 'Họ tên', 'Lớp', 'Khoa', 'Số sự kiện', 'Tổng điểm']).font = { bold: true };
   const rows = await all(`SELECT sv.maSV, sv.hoTen, sv.maLop, l.khoa, COUNT(dr.maDiem) AS soSuKien, COALESCE(SUM(dr.soDiem),0) AS tongDiem

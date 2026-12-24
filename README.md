@@ -31,13 +31,13 @@ Mật khẩu chung: **`123456`**
 
 | Username | Vai trò | Vào trang | Ghi chú |
 |---|---|---|---|
-| `student` | Sinh viên | `/student` | SV001 – Nguyễn Văn An, đã có sẵn 20 điểm từ sự kiện cũ |
-| `adminclb` | Admin CLB | `/club` | CLB Lập trình & Công nghệ (`CLBIT`) |
+| `student` | Sinh viên | `/student` | MSSV `2280600101` – Nguyễn Văn An (lớp 22DTHA1), đã có sẵn 10 điểm từ sự kiện hiến máu |
+| `adminclb` | Admin CLB | `/club` | CLB Tin học HUTECH (`CLBTH`) |
 | `doantruong` | Cán bộ Đoàn – Hội | `/union` | Quản trị toàn trường |
 
 Đăng nhập xong hệ thống tự chuyển đến đúng không gian của vai trò. Vào trang của vai trò khác sẽ bị chặn cả ở giao diện lẫn API.
 
-**Dữ liệu mẫu:** 4 lớp thuộc 3 khoa, 6 sinh viên (SV001–SV006), 2 CLB, 3 sự kiện (đang diễn ra / sắp diễn ra / đã kết thúc có điểm lịch sử). Thời gian sự kiện được tính theo lúc nạp dữ liệu; sự kiện #1 kéo dài 7 ngày, để lâu hơn thì chạy lại `npm run initdb` hoặc sửa thời gian sự kiện.
+**Dữ liệu mẫu (HUTECH):** 5 lớp thuộc 4 khoa, 12 sinh viên (MSSV dạng `2280600101`, email `<MSSV>@hutech.edu.vn`), 3 CLB (Tin học, Tình nguyện, Tiếng Anh – HEC) kèm thành viên có chức vụ, 5 sự kiện (1 đang diễn ra, 3 sắp diễn ra, 1 đã kết thúc có điểm lịch sử) tại các địa điểm như Hội trường A-08.20, mức điểm **+5 / +10 / +15đ**. Thời gian sự kiện tính theo lúc nạp dữ liệu; sự kiện #1 kéo dài 7 ngày, để lâu hơn thì chạy lại `npm run initdb` hoặc sửa thời gian.
 
 ---
 
@@ -292,7 +292,7 @@ Tất cả bắt đầu bằng `/api`. Trừ `login` và `health`, mọi API c�
 Mỗi cửa sổ đăng nhập một tài khoản riêng (token lưu `sessionStorage`).
 
 **Cửa sổ trái – Admin CLB** (`adminclb`)
-1. **Sự kiện** → chọn "Workshop Lập trình Web với React" → **Trình chiếu QR**.
+1. **Sự kiện** → chọn "Chuỗi workshop Lập trình Web với ReactJS" (Hội trường A-08.20) → **Trình chiếu QR**.
 2. Bấm **Mở phiên check-in** → hiện QR + mã 4 số, đếm ngược 60 giây. Bấm **Toàn màn hình** nếu muốn chiếu.
 3. Cột phải là **Live Attendance Feed** + bộ đếm `x/100`.
 

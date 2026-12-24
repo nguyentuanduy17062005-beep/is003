@@ -17,4 +17,4 @@ services:
       - key: FRONTEND_URL
         sync: false
       - key: SCHOOL_NAME
-        value: TRƯỜNG ĐẠI HỌC DEMO
+        value: TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP.HCM (HUTECH)

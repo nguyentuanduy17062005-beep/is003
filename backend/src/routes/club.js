@@ -158,7 +158,7 @@ router.get('/events/:maSK/export.xlsx', wrap(async (req, res) => {
   const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('Điểm danh');
   ws.columns = [{ width: 6 }, { width: 14 }, { width: 28 }, { width: 10 }, { width: 20 }, { width: 14 }, { width: 24 }, { width: 22 }];
   const title = (r, text, size, bold) => { ws.mergeCells(r, 1, r, 8); const c = ws.getCell(r, 1); c.value = text; c.font = { size, bold }; c.alignment = { horizontal: 'center' }; };
-  title(1, process.env.SCHOOL_NAME || 'TRƯỜNG ĐẠI HỌC DEMO', 13, true);
+  title(1, process.env.SCHOOL_NAME || 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP.HCM (HUTECH)', 13, true);
   title(2, club.tenCLB.toUpperCase(), 13, true);
   title(3, 'DANH SÁCH ĐIỂM DANH SỰ KIỆN', 15, true);
   title(4, `${ev.tenSK} — ${ev.diaDiem} — ${new Date(ev.thoiGianBatDau).toLocaleString('vi-VN')}`, 11, false);
