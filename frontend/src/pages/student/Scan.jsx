@@ -44,11 +44,14 @@ export default function Scan() {
   };
 
   const start = async () => {
+    setOn(true); // hiện khung trước để thư viện đo được kích thước video
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const cfg = { fps: 10, qrbox: (w, h) => { const m = Math.floor(Math.min(w, h) * 0.7); return { width: m, height: m }; }, aspectRatio: 1 };
+    const attempt = async (cam) => { scanner.current = new Html5Qrcode('qr-reader'); await scanner.current.start(cam, cfg, (t) => submit(t), () => {}); };
     try {
-      scanner.current = new Html5Qrcode('qr-reader');
-      await scanner.current.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 } }, (text) => submit(text), () => {});
-      setOn(true);
-    } catch { toast.err('Không mở được camera. Hãy dùng ô nhập mã thủ công bên dưới.'); }
+      try { await attempt({ facingMode: 'environment' }); }      // điện thoại: camera sau
+      catch { try { scanner.current?.clear(); } catch {} await attempt({ facingMode: 'user' }); } // laptop: webcam
+    } catch { setOn(false); toast.err('Không mở được camera (hãy cấp quyền camera cho trình duyệt). Bạn có thể nhập mã 4 số bên dưới.'); }
   };
   const stop = async () => {
     try { if (scanner.current?.isScanning) await scanner.current.stop(); scanner.current?.clear(); } catch {}
@@ -77,8 +80,8 @@ export default function Scan() {
         )}
       </div>
       <div className="card overflow-hidden p-4">
-        <div className={`relative mx-auto w-full max-w-sm ${on ? '' : 'hidden'}`}>
-          <div id="qr-reader" className="w-full overflow-hidden rounded-2xl" />
+        <div className={`relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl bg-black ${on ? '' : 'hidden'}`}>
+          <div id="qr-reader" className="h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
           <Frame />
         </div>
         {!on && (
