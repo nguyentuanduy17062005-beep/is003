@@ -1,0 +1,20 @@
+# Blueprint cho Render (tùy chọn): New + > Blueprint
+services:
+  - type: web
+    name: is003-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: SCHOOL_NAME
+        value: TRƯỜNG ĐẠI HỌC DEMO

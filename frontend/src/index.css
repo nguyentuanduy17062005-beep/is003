@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #eef4ff; --color-brand-100: #dbe7ff; --color-brand-500: #3b6cf5; --color-brand-600: #2a56dc; --color-brand-700: #2145b3;
+}
+
+:root { --page-bg: #f4f6fa; }
+.dark { --page-bg: #0b1120; color-scheme: dark; }
+
+body { background: var(--page-bg); @apply text-slate-800 antialiased dark:text-slate-100; font-feature-settings: "tnum"; }
+h1, h2, h3 { @apply tracking-tight; }
+.tabular-nums, table, .num { font-variant-numeric: tabular-nums; }
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
+}
+
+@layer components {
+  /* Card: nền trắng viền siêu mảnh + bóng đa lớp; dark: kính mờ */
+  .card { @apply rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 dark:border-white/10 dark:bg-[#111827]/80 dark:shadow-none dark:backdrop-blur-md; }
+  .lift { @apply hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:border-indigo-400/40 dark:hover:shadow-indigo-500/10; }
+  .btn-primary { @apply btn bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 hover:from-blue-500 hover:to-indigo-500 hover:shadow-lg hover:shadow-blue-600/30; }
+  .btn-ghost { @apply btn border border-slate-200/80 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10; }
+  .btn-danger { @apply btn bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md shadow-rose-600/25 hover:brightness-110; }
+  .btn-success { @apply btn bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/25 hover:brightness-110; }
+  .input { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:border-white/10 dark:bg-white/5 dark:focus:ring-indigo-400/20; }
+  .input option { @apply bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100; }
+  .label { @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400; }
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
+  .th { @apply px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400; }
+  .td { @apply px-5 py-3.5; }
+}
+
+/* ---------- Animation ---------- */
+@keyframes slidein { from { opacity: 0; transform: translateY(-14px) scale(.98); } to { opacity: 1; transform: none; } }
+.slidein { animation: slidein .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.page-in { animation: pageIn .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.pop { animation: pop .4s ease; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { background: linear-gradient(90deg, rgb(148 163 184 / .15) 25%, rgb(148 163 184 / .32) 50%, rgb(148 163 184 / .15) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+@keyframes dotpulse { 0% { box-shadow: 0 0 0 0 currentColor; } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.dot { width: .45rem; height: .45rem; border-radius: 9999px; background: currentColor; display: inline-block; }
+.dot-pulse { animation: dotpulse 1.6s infinite; }
+@keyframes laser { 0% { top: 4%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 96%; opacity: 0; } }
+.laser { position: absolute; left: 6%; right: 6%; height: 3px; border-radius: 9999px; background: linear-gradient(90deg, transparent, #22d3ee, #6366f1, #22d3ee, transparent); box-shadow: 0 0 14px 3px rgb(34 211 238 / .6); animation: laser 2.2s ease-in-out infinite; }
+@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 rgb(59 108 245 / .45), 0 10px 30px -10px rgb(59 108 245 / .5); } 50% { box-shadow: 0 0 0 14px rgb(59 108 245 / 0), 0 10px 30px -10px rgb(59 108 245 / .5); } }
+.qr-pulse { animation: ring 2.4s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Vé điện tử: đáy răng cưa */
+.zigzag { height: 10px; background: linear-gradient(45deg, var(--page-bg) 5px, transparent 0) 0 0 / 10px 10px, linear-gradient(315deg, var(--page-bg) 5px, transparent 0) 0 0 / 10px 10px; }
+
+/* ---------- Đổi theme: View Transitions (vòng tròn lan tỏa) + fallback ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .5s ease, border-color .5s ease, color .5s ease, fill .5s ease, stroke .5s ease !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
