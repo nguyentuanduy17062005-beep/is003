@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
-import { flushSync } from 'react-dom';
+import { flushSync, createPortal } from 'react-dom';
 import { Toaster, toast as sonner } from 'sonner';
 import { Moon, Sun, X, TrendingUp, TrendingDown, AlertTriangle, HelpCircle } from 'lucide-react';
 
@@ -54,7 +54,8 @@ export function Modal({ title, onClose, children, wide }) {
     const k = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [onClose]);
-  return (
+  // Portal ra <body>: modal luôn phủ toàn màn hình, không bị ảnh hưởng bởi transform/animation của trang cha (Safari)
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={onClose}>
       <div onMouseDown={(e) => e.stopPropagation()} className={`card slidein max-h-[92vh] w-full overflow-y-auto rounded-b-none !bg-white p-6 dark:!bg-[#111827] sm:rounded-b-2xl ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'}`}>
         <div className="mb-5 flex items-center justify-between">
@@ -63,7 +64,8 @@ export function Modal({ title, onClose, children, wide }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
